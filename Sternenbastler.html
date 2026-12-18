@@ -215,7 +215,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PI=Math.PI;
 const SAVE_KEY='sternenbastler_v1';
 
-/* ---------- Daten ---------- */
+// ---------- Daten ----------
 const PARTS=[
  {id:'hull_rund',slot:'hull',name:'Runder Rumpf',rar:0,st:[1,1,0]},
  {id:'hull_spitz',slot:'hull',name:'Spitzer Rumpf',rar:1,st:[2,1,0]},
@@ -250,7 +250,7 @@ const NAMES1=['Blitz','Sternen','Funkel','Komet','Mond','Sause','Glitzer','Turbo
 const NAMES2=['flitzer','pfeil','hüpfer','gleiter','rakete','käfer','segler','brummer','flieger','sauser'];
 const randName=()=>NAMES1[Math.random()*NAMES1.length|0]+NAMES2[Math.random()*NAMES2.length|0];
 
-/* ---------- Spielstand ---------- */
+// ---------- Spielstand ----------
 function defSave(){return{v:1,inv:{},found:{hull_rund:1,wing_klein:1,eng_einfach:1,win_bullauge:1},
  ships:[{name:'Sternchen',cfg:{hull:'hull_rund',wing:'wing_klein',eng:'eng_einfach',ext:'none',win:'win_bullauge',col:'weiss'}}],
  active:0,settings:{q:'auto',ipd:64,fov:80,len:180,sound:true,music:true},rounds:0,total:0}}
@@ -259,7 +259,7 @@ let S=loadSave();
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const activeShip=()=>S.ships[S.active]||S.ships[0];
 
-/* ---------- Grafikstufe ---------- */
+// ---------- Grafikstufe ----------
 let GPU='';
 function detectLow(){
  try{const c=document.createElement('canvas'),gl=c.getContext('webgl');const ext=gl.getExtension('WEBGL_debug_renderer_info');
@@ -273,7 +273,7 @@ const AUTO_LOW=detectLow();
 const LOW=S.settings.q==='low'||(S.settings.q==='auto'&&AUTO_LOW);
 const SEG=LOW?10:20;
 
-/* ---------- Ton ---------- */
+// ---------- Ton ----------
 let AC=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tone(f,t0,dur,type,vol){const a=ac();if(!a||!S.settings.sound)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
@@ -287,7 +287,7 @@ const SFX={
 };
 const PENTA=[392,440,523,587,659,784,880];
 
-/* ---------- Materialien & Bauteile ---------- */
+// ---------- Materialien & Bauteile ----------
 function mat(color,o){o=o||{};const p={color};
  if(o.em!==undefined)p.emissive=o.em;
  if(o.op!==undefined){p.transparent=true;p.opacity=o.op;p.depthWrite=false}
@@ -404,7 +404,7 @@ function animShip(g,t){for(const o of g.userData.fx){
  if(o.userData.spin){o.rotation.y=t*3;o.rotation.z=t*2}
  if(o.userData.blink)o.material.opacity=.4+.6*(Math.sin(t*5)>0?1:0)}}
 
-/* ---------- Werte des Schiffs ---------- */
+// ---------- Werte des Schiffs ----------
 function shipSum(cfg){const s=[0,0,0];[cfg.hull,cfg.wing,cfg.eng,cfg.ext,cfg.win].forEach(id=>{if(ITEM[id])ITEM[id].st.forEach((v,i)=>s[i]+=v)});if(cfg.col==='kr_gold')s[2]+=1;return s}
 function shipStats(cfg){const[sp,tr,pu]=shipSum(cfg);
  return{speed:5+sp*.85,turn:.9+tr*.32,cone:(7+pu*1.6)*PI/180,gaze:Math.max(.25,.7-pu*.07),range:48+pu*8,auto:pu>=3?9:3.2,sp,tr,pu}}
@@ -412,13 +412,13 @@ const starsTxt=n=>{n=clamp(n,1,5);return'★'.repeat(n)+'☆'.repeat(5-n)};
 function statLine(cfg,html){const s=shipStats(cfg);const a=1+Math.round(s.sp/2),b=1+Math.round(s.tr/1.5),c=1+s.pu;
  return html?`Tempo <b>${starsTxt(a)}</b><br>Wendigkeit <b>${starsTxt(b)}</b><br>Sammelkraft <b>${starsTxt(c)}</b>`:`Tempo ${starsTxt(a)} · Wendig ${starsTxt(b)} · Sammeln ${starsTxt(c)}`}
 
-/* ---------- Renderer ---------- */
+// ---------- Renderer ----------
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!LOW,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,LOW?1.25:2.2));
 renderer.setSize(innerWidth,innerHeight);
 
-/* ---------- Mini-Bilder ---------- */
+// ---------- Mini-Bilder ----------
 const THUMB={};
 let tR=null,tS,tC;
 function thumbSetup(){tR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tR.setPixelRatio(1);tR.setSize(128,128);
@@ -433,7 +433,7 @@ function shipThumb(cfg){const k=JSON.stringify(cfg);if(SHIPTH[k])return SHIPTH[k
 const swatch=c=>`<span class="sw" style="background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),#${new THREE.Color(c).getHexString()}"></span>`;
 function icon(id){if(id==='weiss')return swatch(COLW);if(id==='none')return'<span class="sw" style="background:#0004;border-style:dashed"></span>';return`<img alt="" src="${THUMB[id]}">`}
 
-/* ---------- Himmel (für beide Szenen) ---------- */
+// ---------- Himmel (für beide Szenen) ----------
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 const GTEX=glowTex();
 function makeSky(nStars,nNeb,planets){
@@ -451,7 +451,7 @@ function makeSky(nStars,nNeb,planets){
    if(ring){const rm=new THREE.MeshBasicMaterial({color:0xffe0b0,transparent:true,opacity:.45,side:THREE.DoubleSide,fog:false});const rg=new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*1.9,48),rm);rg.rotation.x=1.2;s.add(rg)}})}
  return sky}
 
-/* ---------- Vorschau-Szene (Menü & Werkstatt) ---------- */
+// ---------- Vorschau-Szene (Menü & Werkstatt) ----------
 const P={scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,.1,800),yaw:0,ship:null,t:0};
 P.scene.background=new THREE.Color(0x0a0e2e);
 P.scene.add(new THREE.HemisphereLight(0xd8e6ff,0x3a2850,1.0));
@@ -460,7 +460,7 @@ P.scene.add(makeSky(LOW?500:1200,LOW?3:6,true));
 P.cam.position.set(0,1.6,6.2);P.cam.lookAt(0,0,0);
 function setPreviewShip(cfg){if(P.ship)P.scene.remove(P.ship);P.ship=buildShip(cfg);P.scene.add(P.ship)}
 
-/* ---------- Flug-Welt ---------- */
+// ---------- Flug-Welt ----------
 const W={};
 function astGeo(seed){const g=new THREE.IcosahedronGeometry(1,LOW?0:1),p=g.attributes.position,v=new THREE.Vector3();
  const h=(x,y,z)=>{const s=Math.sin(x*12.9898+y*78.233+z*37.719+seed*11.13)*43758.5453;return s-Math.floor(s)};
@@ -510,26 +510,40 @@ function respawnPick(p,near,far){if(p.obj)W.scene.remove(p.obj);p.id=pickId();p.
  p.obj.scale.setScalar(1.8);W.scene.add(p.obj);placeAhead(p.obj.position,near,far);p.state='float';p.pullT=0}
 function burst(pos,color){const b=W.bursts.find(x=>!x.on)||W.bursts[0];b.on=true;b.t=0;b.pts.visible=true;b.pts.position.copy(pos);b.pts.material.color.setHex(color);b.vel.forEach(v=>v.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize().multiplyScalar(rnd(3,7)))}
 
-/* ---------- Bewegungssensor ---------- */
-const GY={a:null,b:0,g:0,seen:false};
-addEventListener('deviceorientation',e=>{if(e.alpha===null)return;GY.a=e.alpha;GY.b=e.beta;GY.g=e.gamma;GY.seen=true},true);
+// ---------- Bewegungssensor ----------
+const GY={a:null,b:0,g:0,seen:false,src:'',err:'',q:new THREE.Quaternion()};
+function onOri(e){if(e.alpha===null&&e.beta===null)return;if(GY.src!=='ori')IN.needRe=true;GY.a=e.alpha||0;GY.b=e.beta||0;GY.g=e.gamma||0;GY.seen=true;GY.src='ori'}
+addEventListener('deviceorientation',onOri,true);
+let relSensor=null;
+function startSensors(){
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}
+ if(relSensor||!('RelativeOrientationSensor' in window))return;
+ try{relSensor=new RelativeOrientationSensor({frequency:60,referenceFrame:'screen'});const a=new Float32Array(4);
+  relSensor.addEventListener('reading',()=>{if(GY.src==='ori')return;relSensor.populateQuaternion(a);GY.q.set(a[0],a[1],a[2],a[3]);if(GY.src!=='sen')IN.needRe=true;GY.src='sen';GY.seen=true});
+  relSensor.addEventListener('error',ev=>{GY.err=(ev.error&&ev.error.name)||'Fehler'});relSensor.start()}catch(e){GY.err=e.name||'Fehler'}
+}
 const qG=new THREE.Quaternion(),qT=new THREE.Quaternion(),eul=new THREE.Euler(),zee=new THREE.Vector3(0,0,1),q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),q0=new THREE.Quaternion(),YAX=new THREE.Vector3(0,1,0),XAX=new THREE.Vector3(1,0,0);
 function scrAngle(){return((screen.orientation&&screen.orientation.angle)||window.orientation||0)*PI/180}
-function gyroQuat(out){const d=PI/180;eul.set(GY.b*d,GY.a*d,-GY.g*d,'YXZ');out.setFromEuler(eul);out.multiply(q1);out.multiply(q0.setFromAxisAngle(zee,-scrAngle()));return out}
+const QZUP=new THREE.Quaternion().setFromAxisAngle(XAX,-PI/2),eul2=new THREE.Euler();
+function gyroQuat(out){if(GY.src==='sen')return out.copy(QZUP).multiply(GY.q);const d=PI/180;eul.set(GY.b*d,GY.a*d,-GY.g*d,'YXZ');out.setFromEuler(eul);out.multiply(q1);out.multiply(q0.setFromAxisAngle(zee,-scrAngle()));return out}
 const yawOf=q=>{tv.set(0,0,-1).applyQuaternion(q);return Math.atan2(-tv.x,-tv.z)};
-const IN={yawOff:0,dYaw:0,dPitch:0,needRe:true,keys:{}};
+const IN={yawOff:0,dYaw:0,tYaw:0,dPitch:0,needRe:true,keys:{}};
+try{window.__SB={IN,GY}}catch(e){}
 const headQ=new THREE.Quaternion();
-function computeHead(){
- if(GY.seen){gyroQuat(qG);if(IN.needRe){IN.yawOff=yawOf(W.body.quaternion)-yawOf(qG);IN.dYaw=0;IN.needRe=false}
-  headQ.setFromAxisAngle(YAX,IN.yawOff+IN.dYaw).multiply(qG)}
+function computeHead(dt){dt=dt||0;
+ if(GY.seen){gyroQuat(qG);if(IN.needRe){IN.yawOff=yawOf(W.body.quaternion)-yawOf(qG);IN.dYaw=0;IN.tYaw=0;IN.needRe=false}
+  // Kippen nach links/rechts = lenken (wie ein Lenkrad bzw. Kopf neigen)
+  eul2.setFromQuaternion(qG,'YXZ');const roll=eul2.z,dz=VR?.14:.07,r=Math.abs(roll)>dz?roll-Math.sign(roll)*dz:0;
+  IN.tYaw+=clamp(r,-.9,.9)*(VR?2.0:2.6)*dt;IN.roll=roll;
+  headQ.setFromAxisAngle(YAX,IN.yawOff+IN.dYaw+IN.tYaw).multiply(qG)}
  else{headQ.setFromAxisAngle(YAX,IN.dYaw).multiply(qT.setFromAxisAngle(XAX,IN.dPitch))}
 }
 
-/* ---------- Flug ---------- */
+// ---------- Flug ----------
 let mode='menu',VR=false,F=null,paused=false,wake=null;
 function eyeSetup(){const s=S.settings;W.eyeL.fov=W.eyeR.fov=s.fov;W.eyeL.position.x=-s.ipd/2000;W.eyeR.position.x=s.ipd/2000;resize()}
 async function startFlight(vr){
- ac();VR=vr;if(!W.scene)buildWorld();
+ ac();startSensors();VR=vr;if(!W.scene)buildWorld();
  if(vr){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}}
  try{wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}
  const cfg=activeShip().cfg;
@@ -539,16 +553,16 @@ async function startFlight(vr){
  W.picks.forEach(p=>respawnPick(p,12,135));
  W.asts.forEach(a=>{placeAhead(a.m.position,45,160)});
  F={t:S.settings.len,got:{},n:0,news:[],push:new THREE.Vector3(),gTarget:null,gT:0,hudT:0,musT:0,beat:0,time:0,gyroWarn:false};
- IN.dYaw=0;IN.dPitch=0;IN.needRe=true;
+ IN.dYaw=0;IN.tYaw=0;IN.dPitch=0;IN.needRe=true;
  showOnly(vr?'#vr':'#hud');eyeSetup();mode='fly';paused=false;
  setVR('vt','');setVR('vc','');
- if(vr){vrMsg('Schau geradeaus – los geht’s!<br><small>Tippen: Blick ausrichten · Halten: landen</small>',3000)}
+ if(vr){vrMsg('Schau geradeaus – los geht’s!<br><small>Kopf zur Seite neigen = lenken · Tippen: ausrichten · Halten: landen</small>',3500)}
  updHud(true);
 }
 function shipWorldPos(out){return W.ship.getWorldPosition(out)}
 function updateFly(dt){
  F.time+=dt;
- computeHead();W.head.quaternion.copy(headQ);
+ computeHead(dt);W.head.quaternion.copy(headQ);
  const k=1-Math.exp(-W.st.turn*dt*1.3);W.body.quaternion.slerp(headQ,k);
  fwd.set(0,0,-1).applyQuaternion(W.body.quaternion);
  const start=Math.min(1,F.time/1.5);
@@ -587,7 +601,8 @@ function updateFly(dt){
  // Zeit
  F.t-=dt;F.hudT-=dt;if(F.hudT<=0){F.hudT=.25;updHud()}
  if(!F.gyroWarn&&F.time>1.6&&!GY.seen&&matchMedia('(pointer:coarse)').matches){F.gyroWarn=true;
-  const m='Bewegungssensor nicht erreichbar – öffne das Spiel direkt in Chrome. Jetzt lenkst du durch Wischen.';if(VR)vrMsg(m,4500);else toast(m,4500)}
+  const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+  const m=inFrame?'In der Claude-App gibt es keinen Lagesensor – öffne den GitHub-Link in Chrome. Jetzt lenkst du durch Wischen.':'Lagesensor antwortet nicht – in Chrome: Schloss-Symbol › Berechtigungen › Bewegungssensoren erlauben. Jetzt lenkst du durch Wischen.';if(VR)vrMsg(m,4500);else toast(m,4500)}
  if(F.t<=0)endFlight();
 }
 function collect(p,sp){const id=p.id,it=ITEM[id],first=!S.found[id];
@@ -609,23 +624,23 @@ function showSummary(){mode='menu';try{if(document.fullscreenElement)document.ex
  $('#sumList').innerHTML=Object.keys(F.got).map(id=>`<div class="si">${icon(id)}<b>${F.news.includes(id)?'NEU ':''}×${F.got[id]}</b>${ITEM[id].name}</div>`).join('');
  setPreviewShip(activeShip().cfg);showOnly('#sum')}
 
-/* ---------- HUD ---------- */
+// ---------- HUD ----------
 function setVR(cls,html){document.querySelectorAll('#vr .'+cls).forEach(e=>e.innerHTML=html)}
 let vrT=0;function vrMsg(html,ms){setVR('vc',html);document.querySelectorAll('#vr .vc').forEach(e=>e.classList.add('show'));clearTimeout(vrT);vrT=setTimeout(()=>document.querySelectorAll('#vr .vc').forEach(e=>e.classList.remove('show')),ms)}
 function fmt(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function updHud(){const txt=`⏱ ${fmt(F.t)} &nbsp; ✦ ${F.n}`;if(VR)setVR('vt',txt);else{$('#hT').textContent='⏱ '+fmt(F.t);$('#hN').textContent=F.n+(F.n===1?' Teil':' Teile')}}
+function updHud(){const txt=`⏱ ${fmt(F.t)} &nbsp; ✦ ${F.n}`;if(!VR)$('#hint').textContent=GY.seen?'Handy nach links/rechts kippen = lenken · vor/zurück = hoch/runter · Tippen = geradeaus':'Wischen oder Pfeiltasten = lenken – schau ein Teil an, um es einzusammeln';if(VR)setVR('vt',txt);else{$('#hT').textContent='⏱ '+fmt(F.t);$('#hN').textContent=F.n+(F.n===1?' Teil':' Teile')}}
 let popT=0;function pop(text,id,sec){const html=(id?icon(id):'')+`<span>${text}</span>`;const els=VR?document.querySelectorAll('#vr .pop'):[$('#hpop')];
  els.forEach(e=>{e.innerHTML=html;e.classList.add('show')});clearTimeout(popT);popT=setTimeout(()=>els.forEach(e=>e.classList.remove('show')),sec*1000)}
 let toastT=0;function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms||2200)}
 
-/* ---------- Bildschirme ---------- */
+// ---------- Bildschirme ----------
 const SCR=['#menu','#ws','#book','#set','#sum','#hud','#vr'];
 function showOnly(s){SCR.forEach(x=>$(x).classList.toggle('hidden',x!==s));layoutPreview()}
 function openMenu(){mode='menu';setPreviewShip(activeShip().cfg);const sh=activeShip();
  $('#mship').innerHTML=`Dein Schiff: <b>${sh.name}</b><br>${statLine(sh.cfg)}`;
  $('#mq').textContent='Grafik: '+(LOW?'Spar':'Schön')+(S.settings.q==='auto'?' (auto)':'');showOnly('#menu')}
 
-/* Werkstatt */
+// Werkstatt
 let draft=null,draftName='',curSlot='hull';
 function slotOpts(slot){if(slot==='col')return['weiss',...CRYS.map(c=>c.id)];const a=PARTS.filter(p=>p.slot===slot).map(p=>p.id);if(slot==='ext')a.unshift('none');return a}
 function optInfo(id,slot){
@@ -658,7 +673,7 @@ $('#wsBuild').addEventListener('click',()=>{const cost=draftCost();if(cost.some(
  SFX.build();toast('Neues Raumschiff: '+draftName+'! Es ist jetzt startklar.',2800);draftName=randName();renderWS()});
 $('#wsBack').addEventListener('click',()=>{SFX.click();openMenu()});
 
-/* Sammelbuch */
+// Sammelbuch
 function openBook(){mode='book';const all=Object.keys(ITEM),known=all.filter(id=>S.found[id]).length;
  const card=id=>{const it=ITEM[id],k=!!S.found[id];return`<div class="bc${k?'':' lock'}${it.rar===2&&k?' rare':''}">${it.kind==='crys'&&k?swatch(it.col):icon(id)}<br>${k?it.name:'???'}<small>${k?(it.rar===0&&it.kind==='part'?'Startteil':'gefunden: '+S.found[id]+' · hast: '+(S.inv[id]||0)):it.rar===2?'sehr selten':'noch versteckt'}</small></div>`};
  $('#bkBody').innerHTML=`<p>${known} von ${all.length} Dingen entdeckt · ${S.total} Teile insgesamt gesammelt · ${S.rounds} Flüge</p><div class="bar"><i style="width:${known/all.length*100}%"></i></div>
@@ -668,7 +683,7 @@ function openBook(){mode='book';const all=Object.keys(ITEM),known=all.filter(id=
  showOnly('#book')}
 $('#bkBack').addEventListener('click',()=>{SFX.click();openMenu()});
 
-/* Einstellungen */
+// Einstellungen
 let delArm=false;
 function openSet(){mode='set';const s=S.settings;
  const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-k="${key}" data-v="${v}" class="${String(s[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -680,7 +695,7 @@ function openSet(){mode='set';const s=S.settings;
  <div class="srow"><span>Geräusche</span>${seg('sound',[[true,'An'],[false,'Aus']])}</div>
  <div class="srow"><span>Musik beim Fliegen</span>${seg('music',[[true,'An'],[false,'Aus']])}</div>
  <div class="srow"><span>Spielstand</span><button class="btn s o" id="bDel">Alles löschen</button></div>
- <p class="hint">Mit Brille: Handy quer einlegen, geradeaus schauen. Kurz tippen (Knopf der Brille) richtet den Blick neu aus, gedrückt halten lässt dich landen. Für den Bewegungssensor das Spiel direkt im Chrome-Browser öffnen.${GPU?'<br>Grafikchip: '+GPU.replace(/[<>&]/g,''):''}</p>`;
+ <p class="hint">Lagesensor: <b>${GY.seen?'aktiv ('+(GY.src==='sen'?'Sensor-API':'Ausrichtung')+')':'noch nicht erkannt'}</b>${GY.err?' – '+GY.err:''}. Ohne Brille: Handy nach links/rechts kippen lenkt, vor/zurück kippen geht hoch/runter. Mit Brille: Kopf drehen schaut umher, Kopf zur Seite neigen lenkt. Kurz tippen richtet geradeaus aus, gedrückt halten lässt dich landen. Für den Bewegungssensor das Spiel direkt im Chrome-Browser öffnen.${GPU?'<br>Grafikchip: '+GPU.replace(/[<>&]/g,''):''}</p>`;
  delArm=false;showOnly('#set')}
 $('#stBody').addEventListener('click',e=>{const b=e.target.closest('.seg button');
  if(b){SFX.click();let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;else if(!isNaN(+v))v=+v;const k=b.dataset.k,old=S.settings[k];S.settings[k]=v;save();
@@ -690,7 +705,7 @@ $('#stBody').addEventListener('click',e=>{const b=e.target.closest('.seg button'
 $('#stBody').addEventListener('input',e=>{if(e.target.id==='rIpd'){S.settings.ipd=+e.target.value;$('#vIpd').textContent=e.target.value+' mm'}if(e.target.id==='rFov'){S.settings.fov=+e.target.value;$('#vFov').textContent=e.target.value+'°'}save()});
 $('#stBack').addEventListener('click',()=>{SFX.click();openMenu()});
 
-/* Menü-Knöpfe */
+// Menü-Knöpfe
 $('#bVR').addEventListener('click',()=>{SFX.click();startFlight(true)});
 $('#bFly').addEventListener('click',()=>{SFX.click();startFlight(false)});
 $('#bWS').addEventListener('click',()=>{SFX.click();openWS()});
@@ -702,19 +717,19 @@ $('#suWS').addEventListener('click',()=>{SFX.click();openWS()});
 $('#suAgain').addEventListener('click',()=>{SFX.click();startFlight(VR)});
 $('#suMenu').addEventListener('click',()=>{SFX.click();openMenu()});
 
-/* ---------- Eingabe ---------- */
+// ---------- Eingabe ----------
 let pd=null,holdT=0;
 canvas.addEventListener('pointerdown',e=>{ac();pd={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
  if(mode==='fly'&&VR&&e.pointerType!=='mouse'&&GY.seen){clearTimeout(holdT);holdT=setTimeout(()=>{if(pd&&!pd.moved){pd.held=true;endFlight()}},1500)}});
 addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6){pd.moved=true;clearTimeout(holdT)}pd.x=e.clientX;pd.y=e.clientY;
  if(mode==='fly'&&(!VR||!GY.seen)){IN.dYaw-=dx*.006;IN.dPitch=clamp(IN.dPitch-dy*.005,-1.2,1.2)}
  else if(mode!=='fly')P.yaw+=dx*.012});
-addEventListener('pointerup',()=>{clearTimeout(holdT);if(pd&&mode==='fly'&&VR&&!pd.held&&!pd.moved){IN.needRe=true;pop('Blick ausgerichtet','',1)}pd=null});
+addEventListener('pointerup',()=>{clearTimeout(holdT);if(pd&&mode==='fly'&&GY.seen&&!pd.held&&!pd.moved&&performance.now()-pd.t<500){IN.needRe=true;pop('Geradeaus ausgerichtet','',1)}pd=null});
 addEventListener('keydown',e=>{IN.keys[e.key]=true;if(e.key==='Escape'&&mode==='fly')endFlight()});
 addEventListener('keyup',e=>{IN.keys[e.key]=false});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now()});
 
-/* ---------- Größe & Vorschau-Layout ---------- */
+// ---------- Größe & Vorschau-Layout ----------
 function layoutPreview(){const w=innerWidth,h=innerHeight,land=w>h;P.cam.aspect=w/h;
  if(mode==='ws'){land?P.cam.setViewOffset(w,h,w*.25,0,w,h):P.cam.setViewOffset(w,h,0,h*.26,w,h)}
  else if(mode==='menu'){land?P.cam.setViewOffset(w,h,-w*.22,0,w,h):P.cam.setViewOffset(w,h,0,h*.24,w,h)}
@@ -724,7 +739,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);layoutP
  if(W.head){W.head.aspect=w/h;W.head.updateProjectionMatrix();W.eyeL.aspect=W.eyeR.aspect=(w/2)/h;W.eyeL.updateProjectionMatrix();W.eyeR.updateProjectionMatrix()}}
 addEventListener('resize',resize);
 
-/* ---------- Hauptschleife ---------- */
+// ---------- Hauptschleife ----------
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;
  if(mode==='fly'){const kk=IN.keys;if(kk.ArrowLeft)IN.dYaw+=dt*1.4;if(kk.ArrowRight)IN.dYaw-=dt*1.4;if(kk.ArrowUp)IN.dPitch=clamp(IN.dPitch+dt,-1.2,1.2);if(kk.ArrowDown)IN.dPitch=clamp(IN.dPitch-dt,-1.2,1.2);
@@ -732,7 +747,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
  else if(mode==='flyEnd'){computeHead();W.head.quaternion.copy(headQ);renderFly()}
  else{P.t+=dt;if(P.ship){P.ship.rotation.y=P.t*.45+P.yaw;P.ship.position.y=Math.sin(P.t*1.3)*.12;animShip(P.ship,P.t)}renderer.render(P.scene,P.cam)}}
 
-/* ---------- Start ---------- */
+// ---------- Start ----------
 try{makeThumbs()}catch(e){console.warn(e)}
 openMenu();resize();$('#load').classList.add('hidden');
 requestAnimationFrame(loop);
